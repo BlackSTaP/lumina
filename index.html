@@ -173,7 +173,9 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
 @keyframes mqWheel{to{transform:rotate(-360deg)}}
 @keyframes mqSign{0%,100%{opacity:.6}50%{opacity:1}}
 .city-ripples{transform-origin:65% 82%;animation:mqRipple 5s ease-in-out infinite alternate}
-.city-tram{animation:mqTram 9s -3s linear infinite}
+/* Translate on the rotated track. Both the headlight and tail clear the viewport before looping. */
+.city-tram{animation:mqTramRide 17.2s -9.4s linear infinite}
+@keyframes mqTramRide{from{transform:translateX(-80px)}to{transform:translateX(692px)}}
 .city-car{animation:mqTram 6.5s -2s linear reverse infinite}
 .city-ferry{animation:mqCrossing 17s -8s linear infinite}
 .city-hull{transform-origin:32px 0;animation:mqSwell 1.8s ease-in-out infinite alternate}
@@ -198,7 +200,7 @@ dialog::backdrop{background:rgba(0,0,0,.65)}
 @keyframes mqTram{from{transform:translate(0,0)}to{transform:translate(404px,-28.3px)}}
 @keyframes mqBeacon{0%,60%,100%{opacity:.22}80%{opacity:.9}}
 @media(prefers-reduced-motion:reduce){
-  .city-tram{transform:translate(190px,-13.3px)}.city-car{transform:translate(310px,-21.7px)}
+  .city-tram{transform:translateX(344px)}.city-car{transform:translate(310px,-21.7px)}
   .city-taxi{transform:translate(80px,-5.6px)}.city-ferry{transform:translate(433px,266px)}
   .city-birds{transform:translate(350px,85px)}.city-walker{transform:translate(490px,225px)}
   .city-walker-two{transform:translate(624px,221px)}.city-cyclist{transform:translate(560px,227px)}
@@ -742,11 +744,14 @@ const cityTrees = [[452,226,1],[522,224,.85],[578,222,.7],[661,220,1.15]].map(([
   `<g transform="translate(${x} ${y}) scale(${scale})"><g class="city-tree"><path d="M0 0v-19m0 11-5-5m5 2 5-6" fill="none" stroke="#92918e" stroke-width="1.4"/><path d="M0-32c-9 5-12 11-10 17 2 7 16 8 20 1 3-7-2-14-10-18" fill="#536d72"/><path d="M-2-29c-6 7-7 15-3 19" fill="none" stroke="#8ca099" opacity=".4"/></g></g>`).join('');
 const cityWalkers = ['city-walker','city-walker city-walker-two'].map((cls,i) =>
   `<g class="${cls}"><circle cy="-9" r="1.6" fill="#e6c7b5"/><path d="M0-6v4m0-3 3 2" stroke="${i ? '#bba9d0' : '#d5ad88'}" stroke-width="2" stroke-linecap="round"/><path class="city-step" d="M0-3v6" stroke="#a8aec5" stroke-width="1.4"/><path class="city-step city-step-back" d="M0-3v6" stroke="#a8aec5" stroke-width="1.4"/></g>`).join('');
+// Share the bridge slope (30 units of rise over 427) across the two SVG layers.
+const tramTrack = 'translate(0 226) rotate(-4.019)';
 const riverfront = `<svg class="mq-city" aria-hidden="true" focusable="false" viewBox="0 0 680 320" preserveAspectRatio="xMaxYMax meet" xmlns="http://www.w3.org/2000/svg">
   <defs>
     <radialGradient id="city-haze"><stop stop-color="#c590ca" stop-opacity=".67"/><stop offset="1" stop-color="#624b92" stop-opacity="0"/></radialGradient>
     <radialGradient id="city-lantern"><stop stop-color="#ffdf96" stop-opacity=".85"/><stop offset=".28" stop-color="#ffc875" stop-opacity=".32"/><stop offset="1" stop-color="#ffb75f" stop-opacity="0"/></radialGradient>
-    <clipPath id="city-road"><path d="m21 229 411-29v14l-411 29z"/></clipPath>
+    <clipPath id="city-tram-span"><rect width="680" height="320"/></clipPath>
+    <clipPath id="city-road"><path d="m21 222 411-29v21l-411 29z"/></clipPath>
     <linearGradient id="city-water" x2="0" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#413756"/><stop offset="1" stop-color="#171d36"/></linearGradient>
     <clipPath id="city-promenade"><path d="M432 204h248v32H432z"/></clipPath>
   </defs>
@@ -779,6 +784,15 @@ const riverfront = `<svg class="mq-city" aria-hidden="true" focusable="false" vi
   <g fill="#292d49"><path d="M0 229q87-22 172-9t146-6q62-5 109 8t120-7q76-21 133-10v37H0z"/></g>
   <path d="M0 236q160-10 327-4t353-5v93H0z" fill="url(#city-water)"/>
   <path d="m434 227 246-8" stroke="#8c819d" stroke-width="2" opacity=".55"/>
+  <!-- A separate track follows the bridge grade, behind the quay and its pedestrians. -->
+  <g transform="${tramTrack}">
+    <path d="M0 0H444V15H0Z" fill="#282b47"/>
+    <path d="M0 10H444" stroke="#ada2bc" stroke-width=".8" stroke-dasharray="6 11" opacity=".48"/>
+    <path d="M443 2H684" stroke="#20243e" stroke-width="4"/>
+    <path d="M456 4v21m69-21v24m60-24v29m64-29v34" stroke="#242841" stroke-width="3"/>
+    <path d="M0 0H684" stroke="#bba4bd" stroke-width="1.3"/>
+    <path d="M0-18H684M82-18V0m165-18V0m129-18V0m121-18V0m126-18V0" fill="none" stroke="#29273f" stroke-width=".85"/>
+  </g>
   <g transform="translate(475 223)">
     <path d="M-8 0v-15h35V0" fill="#39354f"/><path d="M-10-14h39l-4-6H-6z" fill="#a48498"/>
     <path d="M-4-19-2-14m7-5 1 5m7-5 1 5m7-5 2 5" stroke="#debeac" stroke-width="3"/>
@@ -810,9 +824,23 @@ const riverfront = `<svg class="mq-city" aria-hidden="true" focusable="false" vi
     <path d="m152 248 21-115 9-1 14 113m-27-60 18-2m-20 17 22-2" fill="none" stroke-width="5"/>
     <path d="m40 239 134-105m-90 102 90-99m-52 97 53-94m7-6 153 84m-108 10-45-90m94 86-93-87" fill="none" stroke="#b4a7c5" stroke-width="1.4"/>
     <path d="m155 265 3-32 9-1-3 33zm156-12 2-34h6l-1 35z" fill="#23273e"/></g>
-  <g clip-path="url(#city-road)" class="city-circuit" style="--offset:.92"><g class="city-tram"><g transform="translate(5 240) rotate(-4)">
-    <path d="M0 0v-6q0-2 3-2h34l5 5v3z" fill="#c39dad"/><path d="M3-5h5m2 0h5m2 0h5m2 0h5m2 0h5" stroke="#ffe9b6" stroke-width="3"/>
-    <path d="m41-3 21 2-20 1z" fill="#ffd896" opacity=".65"/></g></g></g>
+  <g class="city-circuit" style="--offset:.92" clip-path="url(#city-tram-span)">
+    <g transform="${tramTrack}">
+      <g class="city-tram">
+        <path d="M16-12l6-6 6 6m-9-6h6" fill="none" stroke="#211f38" stroke-width="1.2"/>
+        <path d="M4-2h43" stroke="#22243d" stroke-width="2.2"/>
+        <g fill="#171b30"><circle cx="7" cy="-1.6" r="1.6"/><circle cx="20" cy="-1.6" r="1.6"/><circle cx="31" cy="-1.6" r="1.6"/><circle cx="45" cy="-1.6" r="1.6"/></g>
+        <path d="M0-3v-6q0-3 3-3h43q3 0 4 3l2 5v2H2q-2 0-2-1Z" fill="#d47c89"/>
+        <path d="M3-12h43" stroke="#f4c5b8" stroke-linecap="round" stroke-width="1.4"/>
+        <path d="M1-5h50" stroke="#ffe2b0" stroke-width="1.2"/>
+        <path d="M2-8h5m2 0h5m2 0h6m7 0h6m2 0h5" stroke="#ffecb7" stroke-width="4"/>
+        <path d="M24-12h3v10h-3zM44-10h4l2 4h-6zM8-10h1v8H8zM36-10h1v8h-1z" fill="#53445e"/>
+        <path d="M51-5l23 4H51z" fill="#ffdc96" opacity=".32"/>
+        <circle cx="51" cy="-4" r="7" fill="url(#city-lantern)"/>
+        <circle cx="51" cy="-4" r="1.35" fill="#fff6cb"/><circle cx="1" cy="-4" r="1" fill="#ff746c"/>
+      </g>
+    </g>
+  </g>
   <g clip-path="url(#city-road)"><g class="city-car"><g transform="translate(3 240) rotate(-4)">
     <path d="m0-2-24 3 24-1z" fill="#f3e6be" opacity=".62"/><path d="m0 0 1-4 3-1 3-3h7l4 4 4 1v3z" fill="#8f92ae"/>
     <path d="M7-5h6l-1-2H9z" fill="#cdf2ef"/><circle cx="1" cy="-2" r="1.5" fill="#fff2bd"/><circle cx="21" cy="-2" r="1.2" fill="#fa937c"/></g></g></g>
